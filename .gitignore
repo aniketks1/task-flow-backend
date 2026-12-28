@@ -1,0 +1,62 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build output
+dist/
+build/
+out/
+*.tsbuildinfo
+
+# Environment variables & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Testing & coverage
+coverage/
+.nyc_output/
+test-results/
+
+# Caches & temporary files
+.cache/
+.eslintcache
+tmp/
+temp/
+*.tmp
+*.swp
+*.swo
+
+# Prisma generated client (if output is customized)
+src/generated/
+
+# Local Docker volumes (if bind-mounted in repo)
+.docker-data/
+pgdata/
+
+# IDEs & editors
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+*.sublime-workspace
+
+# OS files (Linux, macOS, Windows / WSL2)
+.DS_Store
+Thumbs.db
+Desktop.ini
+*:Zone.Identifier
+
+# Local agent instructions
+AGENTS.md
+GEMINI.md
