@@ -1,9 +1,9 @@
 # Task Flow — Product Requirements Document
 
-**Version:** 1.1  
-**Status:** Draft (Aligned with DBML & API Spec v1.1)  
-**Product:** Task Flow  
-**Type:** Collaborative Task Management System  
+**Version:** 1.1
+**Status:** Draft (Aligned with DBML & API Spec v1.1)
+**Product:** Task Flow
+**Type:** Collaborative Task Management System
 **Architecture:** RESTful API / Modular Monolith
 
 ---
@@ -37,7 +37,7 @@ The primary objective is to build a secure, maintainable, and well-tested backen
 | Database                       | PostgreSQL                                          |
 | Database hosting (development) | Docker                                              |
 | ORM                            | Prisma                                              |
-| Package manager                | pnpm v12.30.1                                       |
+| Package manager                | pnpm v12.31.0                                       |
 | Image storage                  | Cloudflare R2 (frontend upload; backend stores URL) |
 | Email service                  | Resend                                              |
 | Environment                    | WSL2                                                |
@@ -208,7 +208,7 @@ The task listing endpoint (`GET /projects/:projectId/tasks`) must support:
 - **Pagination (offset-based for MVP):**
   - `page` (default `1`, min `1`)
   - `limit` (default `10`, min `1`, max `100`)
-  - Paginated responses include standardized metadata (`page`, `limit`, `totalItems`, `totalPages`, `hasNextPage`, `hasPrevPage`).
+  - Paginated responses include standardized metadata (`page`, `limit`, `total`, `totalPages`).
 
 Offset pagination is also supported on `GET /projects`, `GET /projects/:projectId/invitations`, and `GET /admin/users`.
 

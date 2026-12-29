@@ -1,8 +1,8 @@
 # Task Flow — API Specification
 
-**Version:** 1.1  
-**Status:** Draft (Aligned with PRD v1.1 & DBML)  
-**API Style:** REST  
+**Version:** 1.1
+**Status:** Draft (Aligned with PRD v1.1 & DBML)
+**API Style:** REST
 **Base URL:** `/api/v1`
 
 ---
@@ -67,10 +67,8 @@ If any check fails, return `401 Unauthorized`.
   "meta": {
     "page": 1,
     "limit": 10,
-    "totalItems": 42,
-    "totalPages": 5,
-    "hasNextPage": true,
-    "hasPrevPage": false
+    "total": 42,
+    "totalPages": 5
   }
 }
 ```
@@ -84,33 +82,37 @@ Default pagination parameters on all list endpoints:
 ```json
 {
   "success": false,
-  "message": "Validation failed",
-  "errors": [
-    {
-      "field": "email",
-      "message": "Invalid email address"
-    }
-  ]
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Validation failed",
+    "details": [
+      {
+        "field": "email",
+        "message": "Invalid email address"
+      }
+    ]
+  }
 }
 ```
 
-(`errors` is included for field-level validation failures and omitted when not applicable.)
+(`details` is included for field-level validation failures and omitted when not applicable.)
 
 ## 1.5 HTTP Status Codes
 
-| Status | Meaning | Typical Usage |
-| --- | --- | --- |
-| 200 | OK | Successful read or update |
-| 201 | Created | Resource created |
-| 204 | No Content | Successful delete or revoke with no body |
-| 400 | Bad Request | Malformed JSON, invalid path param ID, invalid schema/query format |
-| 401 | Unauthorized | Missing/invalid/expired JWT, stale `token_version`, invalid credentials, banned/unverified/deleted on login |
-| 403 | Forbidden | Authenticated project `MEMBER` attempting an `OWNER`-only action, or non-`ADMIN` accessing `/admin/*` |
-| 404 | Not Found | Resource does not exist, is soft-deleted, user is **not a member** of the project, or a `MEMBER` requests another member's task by ID |
-| 409 | Conflict | Duplicate active email, duplicate pending invitation, last-`OWNER`/last-`ADMIN`/self-action violation, already a project member |
-| 422 | Unprocessable Entity | Valid syntax that violates a business rule (e.g., assignee is not a project member, `dueDate` in the past on creation, expired/consumed/revoked token, password mismatch) |
-| 429 | Too Many Requests | Rate limit exceeded |
-| 500 | Internal Server Error | Unexpected unhandled failure (never leaks stack traces or SQL details) |
+| Status | Error Code | Meaning | Typical Usage |
+| --- | --- | --- | --- |
+| 200 | - | OK | Successful read or update |
+| 201 | - | Created | Resource created |
+| 204 | - | No Content | Successful delete or revoke with no body |
+| 400 | `BAD_REQUEST` | Bad Request | Malformed JSON or invalid path param |
+| 401 | `UNAUTHORIZED` | Unauthorized | Missing/invalid/expired JWT, stale `token_version`, invalid credentials, banned/unverified/deleted on login |
+| 403 | `FORBIDDEN` | Forbidden | Authenticated project `MEMBER` attempting an `OWNER`-only action, or non-`ADMIN` accessing `/admin/*` |
+| 404 | `NOT_FOUND` | Not Found | Resource does not exist, is soft-deleted, user is **not a member** of the project, or a `MEMBER` requests another member's task by ID |
+| 409 | `CONFLICT` | Conflict | Duplicate active email, duplicate pending invitation, last-`OWNER`/last-`ADMIN`/self-action violation, already a project member |
+| 422 | `VALIDATION_ERROR` | Unprocessable Entity | Schema/field validation failure or business rule violation (e.g., assignee is not a project member, `dueDate` in the past on creation, expired/consumed/revoked token, password mismatch) |
+| 429 | `RATE_LIMIT_EXCEEDED` | Too Many Requests | Rate limit exceeded (includes `Retry-After` header when available) |
+| 500 | `INTERNAL_ERROR` | Internal Server Error | Unexpected unhandled failure (never leaks stack traces or SQL details) |
+| 503 | `SERVICE_UNAVAILABLE` | Service Unavailable | Downstream dependency or service temporarily unavailable |
 
 > **Anti-Enumeration Rule (`404` vs `403`):**
 > - Any `/projects/:projectId/*` request by an authenticated user who is **not a member** of that project returns **`404 Not Found`** (indistinguishable from a non-existent or soft-deleted project).
@@ -483,10 +485,8 @@ Access rules:
   "meta": {
     "page": 1,
     "limit": 10,
-    "totalItems": 1,
-    "totalPages": 1,
-    "hasNextPage": false,
-    "hasPrevPage": false
+    "total": 1,
+    "totalPages": 1
   }
 }
 ```
@@ -607,7 +607,7 @@ Access rules:
 
 # 4. Project Invitations
 
-Project-scoped management base path: `/api/v1/projects/:projectId/invitations`  
+Project-scoped management base path: `/api/v1/projects/:projectId/invitations`
 Invitation acceptance endpoint: `/api/v1/invitations/accept` (no `projectId` needed because the token identifies the project).
 
 ## 4.1 Invite Member

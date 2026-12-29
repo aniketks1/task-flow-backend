@@ -2,7 +2,7 @@
 
 Backend REST API for **Task Flow**, a collaborative task management system inspired by simplified Trello.
 
-> **Status:** Phase 0 (Planning & System Design) | Implementation begins in Phase 1.
+> **Status:** Phase 1 (Project Setup & Architecture) complete | Next: Phase 2 (PostgreSQL & Prisma).
 
 ---
 
@@ -39,7 +39,7 @@ Permissions are separated across **two independent scopes**:
 | Framework       | Fastify                                             |
 | Database        | PostgreSQL (Docker for local development)           |
 | ORM             | Prisma                                              |
-| Package Manager | pnpm `12.30.1`                                      |
+| Package Manager | pnpm `12.31.0`                                      |
 | Email Service   | Resend                                              |
 | Object Storage  | Cloudflare R2 (frontend upload; backend stores URL) |
 | Dev Environment | WSL2                                                |
@@ -78,13 +78,40 @@ Permissions are separated across **two independent scopes**:
 
 ```text
 taskflow-api/
+├── .vscode/
+│   └── settings.json
 ├── docs/
 │   ├── api-specification.md
 │   ├── entity-relationship.dbml
 │   ├── entity-relationship.png
 │   ├── entity-relationship.svg
 │   └── product-requirements.md
-└── README.md
+├── src/
+│   ├── config/
+│   │   └── env.ts
+│   ├── plugins/
+│   │   └── error-handler.ts
+│   ├── shared/
+│   │   ├── errors/
+│   │   │   ├── app-error.ts
+│   │   │   ├── http-errors.ts
+│   │   │   └── index.ts
+│   │   └── http/
+│   │       └── api-response.ts
+│   ├── app.ts
+│   └── server.ts
+├── .editorconfig
+├── .env.example
+├── .gitattributes
+├── .gitignore
+├── .prettierignore
+├── .prettierrc
+├── eslint.config.js
+├── package.json
+├── pnpm-lock.yaml
+├── pnpm-workspace.yaml
+├── README.md
+└── tsconfig.json
 ```
 
 ---
@@ -94,7 +121,7 @@ taskflow-api/
 | Phase   | Focus                                                               | Status    |
 | ------- | ------------------------------------------------------------------- | --------- |
 | Phase 0 | Requirements, DB modeling, ER diagram, API specification            | Completed |
-| Phase 1 | Project setup, Fastify + TypeScript architecture, error handling    | Pending   |
+| Phase 1 | Project setup, Fastify + TypeScript architecture, error handling    | Completed |
 | Phase 2 | PostgreSQL, Prisma schema, SQL migrations, partial indexes, seeding | Pending   |
 | Phase 3 | Authentication, opaque email tokens, JWT + `token_version`, profile | Pending   |
 | Phase 4 | Projects, membership management, email invitations                  | Pending   |
@@ -121,4 +148,47 @@ To keep the initial release focused and shippable, the following are deferred be
 
 ## Getting Started
 
-Application code has not been scaffolded yet. Local setup instructions, environment variables, Docker configuration, and test commands will be added in **Phase 1**.
+### Prerequisites
+
+- Node.js `24.24.0`
+- pnpm `12.31.0`
+
+### Local Setup
+
+1. Install dependencies:
+
+```bash
+pnpm install
+```
+
+2. Create your local environment file from the template:
+
+```bash
+cp .env.example .env
+```
+
+3. Update `.env` with a strong `JWT_SECRET` (minimum 32 characters) and your `DATABASE_URL` (PostgreSQL via Docker will be added in **Phase 2**).
+
+4. Start the development server:
+
+```bash
+pnpm dev
+```
+
+Verify the server is running:
+
+- `GET /` (smoke check)
+- `GET /health` (returns `{ "status": "ok" }`)
+
+### Available Scripts
+
+| Command | Description |
+| --- | --- |
+| `pnpm dev` | Run the server in watch mode with `tsx` |
+| `pnpm build` | Compile TypeScript to `dist/` |
+| `pnpm start` | Run the compiled server (`node dist/server.js`) |
+| `pnpm typecheck` | Run TypeScript type checking without emitting files |
+| `pnpm lint` | Run ESLint across the repository |
+| `pnpm lint:fix` | Auto-fix ESLint issues |
+| `pnpm format` | Format code with Prettier |
+| `pnpm format:check` | Verify Prettier formatting |
